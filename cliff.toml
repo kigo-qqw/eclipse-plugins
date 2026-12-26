@@ -1,0 +1,42 @@
+[changelog]
+header = "# История изменений\n\n"
+body = """
+{% if version %}\
+    ## {{ version }} — {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+    ## Ещё не выпущено
+{% endif %}\
+{% for entry in commits | commit_groups(groups=commit_parsers_groups) %}
+    ### {{ entry.group }}
+    {% for commit in entry.commits %}
+        {% if not commit.body %}{{ throw(message=commit.id ~ " needs a commit body") }}{% endif %}\
+        - **{{ commit.scope }}** — {{ commit.message }} (`{{ commit.id | truncate(length=7, end="") }}`)
+
+        {{ commit.body | trim | indent(prefix="  ", first=true) }}
+        {% if commit.breaking %}
+            {% if commit.footers | filter(attribute="breaking", value=true) | length == 0 %}{{ throw(message=commit.id ~ " needs a BREAKING CHANGE footer") }}{% endif %}\
+            {{ "  " }}**Несовместимое изменение.** {{ commit.breaking_description }}
+        {% endif %}\
+    {% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+tag_pattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
+use_branch_tags = true
+topo_order = true
+conventional_commits = true
+filter_unconventional = false
+fail_on_unmatched_commit = true
+commit_parsers = [
+    { field = "merge_commit", pattern = "true", skip = true },
+    { message = '^feat\([a-z0-9-]+\)!?: ', group = "Новые возможности" },
+    { message = '^fix\([a-z0-9-]+\)!?: ', group = "Исправления" },
+    { message = '^perf\([a-z0-9-]+\)!?: ', group = "Производительность" },
+    { message = '^(refactor|style)\([a-z0-9-]+\)!?: ', group = "Внутренние изменения" },
+    { message = '^(build|ci|chore)\([a-z0-9-]+\)!?: ', group = "Сборка и сопровождение" },
+    { message = '^docs\([a-z0-9-]+\)!?: ', group = "Документация" },
+    { message = '^test\([a-z0-9-]+\)!?: ', group = "Тесты" },
+    { message = '^revert\([a-z0-9-]+\)!?: ', group = "Отменённые изменения" },
+]

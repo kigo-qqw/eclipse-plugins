@@ -12,6 +12,19 @@ jobs:
       RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Test git-cliff and generate the changelog
+        run: |
+          npx --yes --package=git-cliff@2.14.2 -c '
+            python3 .github/tests/test_changelog.py &&
+            git-cliff --offline --no-exec -o CHANGELOG.md
+          '
+      - uses: actions/upload-artifact@v6
+        with:
+          name: changelog
+          path: CHANGELOG.md
+          if-no-files-found: error
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

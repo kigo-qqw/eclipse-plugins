@@ -15,3 +15,6 @@ bin/
 *.iml
 .vscode/
 .DS_Store
+
+# Generated from Git history by git-cliff
+/CHANGELOG.md
