@@ -1,0 +1,25 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.kigo.eclipse</groupId>
+    <artifactId>plugin-tests</artifactId>
+    <version>${revision}</version>
+  </parent>
+  <artifactId>dev.kigo.eclipse.typehints.tests</artifactId>
+  <packaging>eclipse-test-plugin</packaging>
+
+  <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>dev.kigo.eclipse.editor</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>dev.kigo.eclipse.typehints</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+</project>

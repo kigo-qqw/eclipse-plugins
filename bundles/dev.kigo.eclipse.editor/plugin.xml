@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin>
+  <extension point="org.eclipse.ui.preferencePages">
+    <page id="dev.kigo.eclipse.preferences" name="Kigo"
+          class="dev.kigo.eclipse.editor.inlay.KigoPreferencePage"/>
+    <page id="dev.kigo.eclipse.editor.inlay" name="Inlay Hints" category="dev.kigo.eclipse.preferences"
+          class="dev.kigo.eclipse.editor.inlay.InlayPreferencePage"/>
+  </extension>
+</plugin>

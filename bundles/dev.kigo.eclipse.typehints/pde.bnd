@@ -1,0 +1,10 @@
+-include: ../../releng/common.bnd
+Bundle-Name: Java Type Hints
+Bundle-Version: 0.0.0.qualifier
+Bundle-SymbolicName: dev.kigo.eclipse.typehints;singleton:=true
+Require-Bundle: dev.kigo.eclipse.editor;bundle-version="[1.1.0,2.0.0)",org.eclipse.core.runtime,org.eclipse.jdt.core;bundle-version="[3.44.0,4.0.0)",org.eclipse.jdt.core.manipulation,org.eclipse.jdt.ui,org.eclipse.jface.text;bundle-version="[3.29.0,4.0.0)",org.eclipse.swt,org.eclipse.ui,org.eclipse.ui.workbench.texteditor
+-exportcontents: dev.kigo.eclipse.typehints.application;x-friends:="dev.kigo.eclipse.typehints.tests",\
+    dev.kigo.eclipse.typehints.domain;x-friends:="dev.kigo.eclipse.typehints.tests",\
+    dev.kigo.eclipse.typehints.jdt;x-friends:="dev.kigo.eclipse.typehints.tests",\
+    dev.kigo.eclipse.typehints.ui;x-friends:="dev.kigo.eclipse.typehints.tests"
+-includeresource: plugin.xml

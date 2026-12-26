@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+  <feature id="dev.kigo.eclipse.typehints.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <feature id="dev.kigo.eclipse.whitespace.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <feature id="dev.kigo.eclipse.escapes.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <feature id="dev.kigo.eclipse.indentguides.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <feature id="dev.kigo.eclipse.rainbowbrackets.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <feature id="dev.kigo.eclipse.scopehints.feature" version="0.0.0">
+    <category name="dev.kigo.eclipse"/>
+  </feature>
+  <category-def name="dev.kigo.eclipse" label="Kigo Eclipse Plug-ins"/>
+</site>

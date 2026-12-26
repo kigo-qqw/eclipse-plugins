@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature id="dev.kigo.eclipse.indentguides.feature" label="Indent Guides"
+         version="0.0.0.qualifier" provider-name="Kigo">
+  <description>Shows indentation guides and the active indentation level in Eclipse text editors.</description>
+  <plugin id="dev.kigo.eclipse.editor" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+  <plugin id="dev.kigo.eclipse.indentguides" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+</feature>

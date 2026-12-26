@@ -1,0 +1,17 @@
+# Maven / Tycho
+target/
+.polyglot.*
+pom.tycho
+.tycho-consumer-pom.xml
+
+# Eclipse workspace and PDE output
+.metadata/
+bin/
+*.class
+*.log
+
+# Other local IDE files
+.idea/
+*.iml
+.vscode/
+.DS_Store

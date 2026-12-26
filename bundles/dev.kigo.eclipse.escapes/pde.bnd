@@ -1,0 +1,9 @@
+-include: ../../releng/common.bnd
+Bundle-Name: String Escape Highlight
+Bundle-Version: 0.0.0.qualifier
+Bundle-SymbolicName: dev.kigo.eclipse.escapes;singleton:=true
+Require-Bundle: dev.kigo.eclipse.editor;bundle-version="[1.1.0,2.0.0)",org.eclipse.core.runtime,org.eclipse.text,org.eclipse.jface.text,org.eclipse.swt,org.eclipse.ui,org.eclipse.ui.workbench.texteditor,org.eclipse.jdt.core
+-exportcontents: dev.kigo.eclipse.escapes.domain;x-friends:="dev.kigo.eclipse.escapes.tests",\
+    dev.kigo.eclipse.escapes.application;x-friends:="dev.kigo.eclipse.escapes.tests",\
+    dev.kigo.eclipse.escapes.ui;x-friends:="dev.kigo.eclipse.escapes.tests"
+-includeresource: plugin.xml

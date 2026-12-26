@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+  <extension point="org.eclipse.ui.startup">
+    <startup class="dev.kigo.eclipse.whitespace.ui.WhitespaceStartup"/>
+  </extension>
+  <extension point="org.eclipse.ui.editors.annotationTypes">
+    <type name="dev.kigo.eclipse.whitespace.trailing"/>
+  </extension>
+  <extension point="org.eclipse.ui.editors.markerAnnotationSpecification">
+    <specification
+        annotationType="dev.kigo.eclipse.whitespace.trailing"
+        label="Trailing Whitespace"
+        colorPreferenceKey="dev.kigo.eclipse.whitespace.color"
+        colorPreferenceValue="246,151,143"
+        highlightPreferenceKey="dev.kigo.eclipse.whitespace.highlight"
+        highlightPreferenceValue="true"
+        textPreferenceKey="dev.kigo.eclipse.whitespace.text"
+        textPreferenceValue="false"
+        textStylePreferenceKey="dev.kigo.eclipse.whitespace.style"
+        textStylePreferenceValue="BOX"
+        overviewRulerPreferenceKey="dev.kigo.eclipse.whitespace.overview"
+        overviewRulerPreferenceValue="false"
+        verticalRulerPreferenceKey="dev.kigo.eclipse.whitespace.ruler"
+        verticalRulerPreferenceValue="false"
+        contributesToHeader="false"
+        presentationLayer="1"/>
+  </extension>
+</plugin>

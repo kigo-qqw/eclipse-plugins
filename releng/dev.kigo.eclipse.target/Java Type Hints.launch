@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launchConfiguration type="org.eclipse.m2e.Maven2LaunchConfigurationType">
+    <stringAttribute key="M2_GOALS" value="verify"/>
+    <stringAttribute key="M2_PROFILES" value="run-type-hints"/>
+    <booleanAttribute key="M2_SKIP_TESTS" value="true"/>
+    <booleanAttribute key="M2_BATCH" value="true"/>
+    <listAttribute key="M2_PROPERTIES">
+        <listEntry value="typehints.workspace=${workspace_loc}/../runtime-New_configuration"/>
+    </listAttribute>
+    <stringAttribute key="org.eclipse.jdt.launching.JRE_CONTAINER" value="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
+    <stringAttribute key="org.eclipse.jdt.launching.WORKING_DIRECTORY" value="${workspace_loc:/dev.kigo.eclipse.target}/../.."/>
+</launchConfiguration>

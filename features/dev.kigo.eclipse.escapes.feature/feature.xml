@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature id="dev.kigo.eclipse.escapes.feature" label="String Escape Highlight"
+         version="0.0.0.qualifier" provider-name="Kigo">
+  <description>Toggle Unicode escape sequences in Java literals between source and character.</description>
+  <plugin id="dev.kigo.eclipse.escapes" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+  <plugin id="dev.kigo.eclipse.editor" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+</feature>

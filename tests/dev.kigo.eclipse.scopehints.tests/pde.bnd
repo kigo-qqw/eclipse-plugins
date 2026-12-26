@@ -1,0 +1,5 @@
+-include: ../../releng/common.bnd
+Bundle-Name: Scope End Hints Tests
+Bundle-Version: 0.0.0.qualifier
+Bundle-SymbolicName: dev.kigo.eclipse.scopehints.tests
+Require-Bundle: dev.kigo.eclipse.scopehints;bundle-version="[1.0.0,2.0.0)",dev.kigo.eclipse.editor;bundle-version="[1.1.0,2.0.0)",org.eclipse.core.runtime,org.eclipse.jdt.core,org.eclipse.jface.text,org.eclipse.swt,org.eclipse.text,junit-jupiter-api;bundle-version="[5.14.0,6.0.0)"

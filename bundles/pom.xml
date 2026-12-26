@@ -1,0 +1,20 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.kigo.eclipse</groupId>
+    <artifactId>eclipse-plugins</artifactId>
+    <version>${revision}</version>
+  </parent>
+  <artifactId>plugin-bundles</artifactId>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>dev.kigo.eclipse.editor</module>
+    <module>dev.kigo.eclipse.escapes</module>
+    <module>dev.kigo.eclipse.indentguides</module>
+    <module>dev.kigo.eclipse.rainbowbrackets</module>
+    <module>dev.kigo.eclipse.scopehints</module>
+    <module>dev.kigo.eclipse.typehints</module>
+    <module>dev.kigo.eclipse.whitespace</module>
+  </modules>
+</project>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+  <name>dev.kigo.eclipse.typehints.feature</name>
+  <buildSpec>
+    <buildCommand><name>org.eclipse.pde.FeatureBuilder</name></buildCommand>
+  </buildSpec>
+  <natures>
+    <nature>org.eclipse.pde.FeatureNature</nature>
+  </natures>
+</projectDescription>

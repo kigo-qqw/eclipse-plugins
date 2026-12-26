@@ -1,0 +1,19 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.kigo.eclipse</groupId>
+    <artifactId>eclipse-plugins</artifactId>
+    <version>${revision}</version>
+  </parent>
+  <artifactId>plugin-features</artifactId>
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>dev.kigo.eclipse.escapes.feature</module>
+    <module>dev.kigo.eclipse.indentguides.feature</module>
+    <module>dev.kigo.eclipse.rainbowbrackets.feature</module>
+    <module>dev.kigo.eclipse.scopehints.feature</module>
+    <module>dev.kigo.eclipse.typehints.feature</module>
+    <module>dev.kigo.eclipse.whitespace.feature</module>
+  </modules>
+</project>

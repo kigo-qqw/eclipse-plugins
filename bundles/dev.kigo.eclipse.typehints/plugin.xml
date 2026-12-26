@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+  <extension point="org.eclipse.ui.workbench.texteditor.codeMiningProviders">
+    <codeMiningProvider id="dev.kigo.eclipse.typehints.java"
+                        class="dev.kigo.eclipse.typehints.ui.TypeHintProvider"
+                        label="Java Type Hints">
+      <enabledWhen>
+        <with variable="editorInput">
+          <adapt type="org.eclipse.core.resources.IFile">
+            <test property="org.eclipse.core.resources.contentTypeId" value="org.eclipse.jdt.core.javaSource"/>
+          </adapt>
+        </with>
+      </enabledWhen>
+    </codeMiningProvider>
+  </extension>
+</plugin>

@@ -1,0 +1,9 @@
+# Maven reads this file as command-line options. Bnd reads the same key as a property.
+-include: ../.mvn/maven.config
+Bundle-Version: ${replacestring;${-Drevision};-SNAPSHOT;.qualifier}
+Bundle-Vendor: Kigo
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+# Eclipse dependencies are declared with Require-Bundle.
+Import-Package: !*
+-noextraheaders: true
+-sources: false

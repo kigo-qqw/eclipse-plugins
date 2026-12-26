@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature id="dev.kigo.eclipse.typehints.feature" label="Java Type Hints"
+         version="0.0.0.qualifier" provider-name="Kigo">
+  <description>Shows inferred Java types after var names and intermediate method calls in chains.</description>
+  <plugin id="dev.kigo.eclipse.typehints" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+  <plugin id="dev.kigo.eclipse.editor" version="0.0.0" download-size="0" install-size="0" unpack="false"/>
+</feature>

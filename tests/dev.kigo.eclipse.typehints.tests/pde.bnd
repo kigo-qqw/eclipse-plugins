@@ -1,0 +1,5 @@
+-include: ../../releng/common.bnd
+Bundle-Name: Java Type Hints Tests
+Bundle-Version: 0.0.0.qualifier
+Bundle-SymbolicName: dev.kigo.eclipse.typehints.tests
+Require-Bundle: dev.kigo.eclipse.editor;bundle-version="[1.1.0,2.0.0)",dev.kigo.eclipse.typehints;bundle-version="[1.0.0,2.0.0)",org.eclipse.core.runtime,org.eclipse.core.resources,org.eclipse.jdt.launching,org.eclipse.jdt.core,org.eclipse.jface.text,org.eclipse.swt,org.eclipse.text,junit-jupiter-api;bundle-version="[5.14.0,6.0.0)"
