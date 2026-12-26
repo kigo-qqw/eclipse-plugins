@@ -1,71 +1,229 @@
-# Плагины Eclipse
+# Kigo Eclipse Plug-ins
 
-## Java Type Hints
+Шесть плагинов для Java Editor и текстового редактора Eclipse. Подсветка и подсказки обновляются при вводе. При копировании и сохранении вы получаете исходный код без оформления.
 
-[Спецификация плагина](SPECIFICATION.md) описывает правила отображения, примеры и поведение при редактировании.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/overview.png">
+  <img src="docs/screenshots/overview.png" alt="В методе greetings видны типы и подписи блоков, цветные скобки и линии отступов. Unicode-записи читаются как «Привет», три пробела после stream() выделены розовым.">
+</picture>
 
-Плагин показывает выведенные типы в Java-редакторе Eclipse с JDT. В примере метод принимает `List<T> list`. В файле сохранён только Java-код.
+<details>
+<summary>Показать исходный код со снимка</summary>
 
 ```java
-var a = list.stream()
-    .toList();
+package dev.kigo.example;
+
+import java.util.List;
+
+public class Greetings {
+    static List<String> greetings(List<String> names) {
+        var hello = "\u041F\u0440\u0438\u0432\u0435\u0442";
+        var messages = names.stream()
+                .map(String::strip)
+                .filter(name -> !name.isEmpty())
+                .map(name -> hello + ", " + name)
+                .toList();
+
+        return messages;
+    }
+}
 ```
 
-В редакторе он выглядит так с включёнными подсказками
+Скопируйте пример в новый файл `Greetings.java` в пакете `dev.kigo.example`. Добавьте три пробела после `names.stream()` перед переносом строки. Розовая полоса появится между скобкой и подсказкой `Stream<String>`.
 
-```text
-var a : List<T> = list.stream() : Stream<T>
-    .toList();
-```
+</details>
 
-Тип переменной с `var` появляется сразу после её имени. Тип промежуточного вызова в цепочке показывается в самом конце строки, после пробелов и табуляции. Если справа от вызова есть код или комментарий, подсказка для него не появляется. Явные объявления и завершающие вызовы пропускаются. Если подсказок нет, проверьте **Preferences → Java → Editor → Code Minings**, Java Build Path проекта и открытие файла через **Open With → Java Editor**.
+[Установка](#установка) · [Примеры](#оформление-кода) · [Настройка подсказок](#настройка-inlay-hints) · [Если что-то не работает](#если-что-то-не-работает) · [Сборка](#сборка) · [Выпуск](#сборка-и-выпуск) · [Спецификация](SPECIFICATION.md)
 
-[Архитектура плагина](SPECIFICATION.md#компоненты) разделяет правила размещения подсказок, разрешение типов в JDT и работу с версиями документа JFace.
+| Плагин | Что видно в редакторе | Где работает |
+|---|---|---|
+| [Java Type Hints](#java-type-hints) | Типы переменных с `var` и результатов вызовов. **Ctrl + ЛКМ** открывает объявление типа | Java Editor |
+| [Scope End Hints](#scope-end-hints) | Подписи у закрывающих скобок длинных блоков | Java Editor |
+| [Rainbow Brackets](#rainbow-brackets) | Парные скобки одного цвета на каждом уровне вложенности | Java Editor |
+| [Indent Guides](#indent-guides) | Вертикальные линии отступов и выделение текущего уровня | Java Editor и Text Editor |
+| [String Escape Highlight](#string-escape-highlight) | Читаемые символы Unicode. Щелчок переключает `Ж` и `\u0416` | Java Editor |
+| [Trailing Whitespace](#trailing-whitespace) | Пробелы, табы и другие пробельные символы в конце строк | Java Editor и Text Editor |
 
-**Ctrl + ЛКМ** по имени внутри подсказки открывает его объявление. Например, в `Map<Key, List<Order>>` можно отдельно перейти к `Map`, `Key`, `List` и `Order`. Для библиотек без подключённых исходников Eclipse откроет файл класса.
+## Установка
 
-## Настройка Inlay Hints
+Можно установить весь набор или выбрать отдельные плагины. Для всех шести понадобится Eclipse IDE с Java Development Tools (JDT). Плагины требуют Java 21 или новее.
 
-Откройте **Window → Preferences → Kigo → Inlay Hints**. Страница настраивает подсказки **Java Type Hints** и **Scope End Hints** для всего рабочего пространства. Остальные плагины, которые используют общий класс [InlayMining](bundles/dev.kigo.eclipse.editor/src/dev/kigo/eclipse/editor/inlay/InlayMining.java), получают те же параметры. Встроенные Code Minings JDT сохраняют своё оформление.
+1. Подготовьте ZIP с p2-репозиторием, например `kigo-eclipse-plugins-1.1.0.release.zip`. Если у вас исходники, [соберите архив](#сборка) и возьмите его из `releng/dev.kigo.eclipse.repository/target/`.
+2. Откройте **Help → Install New Software… → Add… → Archive…** и выберите ZIP целиком. Если репозиторий уже распакован, выберите **Local…** и укажите каталог с `p2.index`.
+3. Раскройте **Kigo Eclipse Plug-ins**, отметьте нужные плагины и нажмите **Next**. Общий компонент Editor Support установится автоматически.
+4. Завершите установку и перезапустите Eclipse. Для Java Type Hints и Scope End Hints проверьте, что [Code Minings включены](#настройка-inlay-hints).
 
-- **Use editor colors** подбирает цвета по теме редактора. Снимите флажок для ручного выбора цвета текста и фона.
-- **Background opacity** задаёт непрозрачность фона. По умолчанию она равна 14%, при 0% фон исчезает.
-- **Corner radius** и **Horizontal padding** задают радиус скругления и внутренние отступы в пикселях. По умолчанию оба значения равны 4. При радиусе 0 углы прямые.
+<details>
+<summary>Как выглядит список плагинов в окне Install</summary>
 
-Внизу страницы есть предпросмотр. Нажмите **Apply**, чтобы обновить открытые редакторы. Для возврата к исходному стилю нажмите **Restore Defaults**, затем **Apply and Close**.
+![Категория Kigo Eclipse Plug-ins со всеми шестью компонентами версии 1.1.0.release](docs/screenshots/installation.png)
 
-Для [ручной проверки](#ручная-проверка-java-type-hints) откройте [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java). Измените отступ с 4 на 10 px и проверьте, что обе подписи `int[]` и `// main()` стали шире. В [TypeNavigationDemo.java](examples/test/src/main/java/dev/kigo/example/TypeNavigationDemo.java) удерживайте **Ctrl** и перемещайте мышь между двумя `Item` в подсказке у `pairs`. Подчёркивается имя под указателем. Левый щелчок с зажатым **Ctrl** открывает соответствующее объявление.
+</details>
 
-## Trailing Whitespace
+Для **обновления** добавьте ZIP новой версии тем же способом и выберите **Help → Check for Updates**. Обновляйте установленные плагины Kigo вместе, поскольку они используют общую версию Editor Support.
 
-Отдельный плагин [Trailing Whitespace](SPECIFICATION.md#спецификация-trailing-whitespace) подсвечивает цветным фоном пробелы, табы и другие пробельные символы в конце строк. Он работает в Java Editor и стандартном текстовом редакторе Eclipse. Подсветка обновляется до сохранения. Плагин не изменяет файл.
-
-Цвет и вид подсветки настраиваются в **Preferences → General → Editors → Text Editors → Annotations → Trailing Whitespace**.
-
-Для ручной проверки запустите [общую тестовую Eclipse](#ручная-проверка-java-type-hints) и через **Ctrl+Shift+R** откройте [TrailingWhitespaceDemo.java](examples/test/src/main/java/dev/kigo/example/TrailingWhitespaceDemo.java). В этом файле намеренно оставлены концевые пробелы и табы. Наберите букву после подсвеченных пробелов в первом комментарии, затем удалите её. Подсветка должна исчезнуть и вернуться. На строке с `words.stream()` фон должен заканчиваться перед подсказкой типа.
-
-Для запуска только тестов этого плагина выполните
-
-```sh
-./mvnw -pl :dev.kigo.eclipse.whitespace.tests -am clean verify
-```
-
-Для отладки доступна [PDE-конфигурация](bundles/dev.kigo.eclipse.whitespace/Trailing%20Whitespace%20%28PDE%29.launch).
+Чтобы **удалить отдельный плагин**, откройте **Help → About Eclipse IDE → Installation Details → Installed Software**, выберите его по имени и нажмите **Uninstall…**. Завершите работу мастера и перезапустите Eclipse.
 
 ## Оформление кода
 
-Четыре [плагина редактора](SPECIFICATION.md#визуальные-плагины-редактора) можно установить по отдельности. Общий бандл `dev.kigo.eclipse.editor` входит в каждую фичу. Для проверки запустите [тестовую Eclipse](#ручная-проверка-java-type-hints), обновите проект `test` клавишей **F5** и откройте [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java) через **Ctrl+Shift+R**. В Java Editor проверьте следующее.
+Снимки редактора сделаны в [светлой](docs/screenshots) и [тёмной](docs/screenshots/dark) темах Eclipse 4.38 с плагинами 1.1.0.
 
-- **Rainbow Brackets**. В `values[(i + 1) % values.length]` открывающая и закрывающая квадратные скобки одного цвета. Круглые внутри них окрашены иначе. Скобки в комментарии и текстовом блоке остаются обычными.
-- **Indent Guides**. Переместите каретку с вызова `println` на строку `if`. Акцент должен переместиться на один уровень влево. Линии проходят через пустую строку. Плагин работает и в обычном текстовом редакторе.
-- **Scope End Hints**. После последних четырёх закрывающих скобок видны подписи для `if`, `for`, `main()` и `EditorDemo`. Добавьте свой комментарий справа от скобки и убедитесь, что виртуальная подпись исчезла. При необходимости включите **Preferences → Java → Editor → Code Minings**.
-- **String Escape Highlight**. В поле `LETTERS` видны три символа с лёгкой подсветкой. Щёлкните левой кнопкой мыши по одной из двух букв Ж, чтобы увидеть `\u0416`. Щёлкните по записи ещё раз, чтобы свернуть её. В поле `FACE` один эмодзи раскрывается в пару записей. Строка `LITERAL` с экранированным обратным слешем сохраняет исходный вид. Скопируйте строку в обычный текстовый редактор, чтобы проверить исходные коды.
+Чтобы повторить примеры, импортируйте [examples/test](examples/test) через **File → Import… → General → Existing Projects into Workspace** с флажком **Copy projects into workspace**. Проект использует JDK 21. Открывайте файлы по имени через **Ctrl+Shift+R**. Запускать `main` не требуется.
 
-В существующем рабочем пространстве без примера можно скопировать только [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java) в пакет `dev.kigo.example`. При отладке через PDE импортируйте также проект [dev.kigo.eclipse.editor](bundles/dev.kigo.eclipse.editor).
+Из исходников можно [запустить отдельную Eclipse](#ручная-проверка-java-type-hints) со всеми шестью плагинами. Если проект `test` уже открыт, обновите его клавишей **F5**.
+
+### Java Type Hints
+
+В [TypeHintsDemo.java](examples/test/src/main/java/dev/kigo/example/TypeHintsDemo.java#L8) сразу видно, как `map(String::length)` превращает `Stream<String>` в `Stream<Integer>`. У переменной `lengths` показан итоговый тип `List<Integer>`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/java-type-hints.png">
+  <img src="docs/screenshots/java-type-hints.png" alt="Типы words и lengths стоят после имён переменных, типы stream() и map() стоят на концах строк. У toList() отдельной подсказки нет.">
+</picture>
+
+- После имени переменной с `var` появляется тип, который вывел JDT. Явные объявления вроде `int count` и выражения с неизвестным типом пропускаются.
+- Тип промежуточного вызова виден, только если справа до конца строки остались одни пробельные символы. Подсказка стоит **после всех пробелов и табов**. Код или комментарий справа скрывает её.
+- Перенесите `.map(String::length)` на строку с `words.stream()`. Справа останется только `Stream<Integer>`. У завершающего `.toList()` отдельной подсказки нет.
+
+Чтобы **перейти к объявлению**, удерживайте **Ctrl**, наведите указатель на нужное имя в подсказке и щёлкните левой кнопкой. Подчёркивается только выбранное имя. Это работает и в конце строки, и внутри вложенных типов.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/type-navigation.png">
+  <img src="docs/screenshots/type-navigation.png" alt="В подсказке Stream&lt;Key&gt; подчёркнуто только имя Key. Выше видны два разных типа Item в Map&lt;Item, Item&gt;.">
+</picture>
+
+В [TypeNavigationDemo.java](examples/test/src/main/java/dev/kigo/example/TypeNavigationDemo.java#L20) у `index` можно отдельно открыть `Map`, `Key`, `List` или `Order`. У `pairs` первый `Item` ведёт к `Left.Item`, второй к `Right.Item`. У примитивов и знаков пунктуации перехода нет. Для библиотеки без подключённых исходников Eclipse откроет файл класса.
+
+[Настроить оформление подсказок](#настройка-inlay-hints) · [Правила вывода типов](SPECIFICATION.md#правила-отображения)
+
+### Scope End Hints
+
+У закрывающей `}` видно, какой блок закончился. В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L25) четыре соседние скобки закрывают условие, цикл, метод и класс. Подписи выглядят как комментарии и существуют только в редакторе.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/scope-end-hints.png">
+  <img src="docs/screenshots/scope-end-hints.png" alt="Четыре подписи у закрывающих скобок указывают на if, for, main() и класс EditorDemo.">
+</picture>
+
+Подписи появляются у блоков **от 10 строк**, считая от `{` до `}` включительно. Заголовки длиннее 60 символов сокращаются. Добавьте комментарий после `}` на строке 25. Подпись `// if (values[i] > 0)` исчезнет. Плагин также пропускает строки с кодом справа от скобки, например `} else {`.
+
+Порог длины фиксирован. [Цвета, фон и отступы](#настройка-inlay-hints) общие с Java Type Hints.
+
+### Rainbow Brackets
+
+В выражении `values[(i + 1) % values.length]` легко найти закрывающую `]` по цвету открывающей `[`. Вложенная пара `(i + 1)` получает другой цвет.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/rainbow-brackets.png">
+  <img src="docs/screenshots/rainbow-brackets.png" alt="Внутри условия if квадратные, круглые и фигурные скобки окрашены по глубине вложенности.">
+</picture>
+
+В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L17) сравните скобки в выражении на строке 17 и в комментарии на строке 20. Плагин раскрашивает `()`, `[]` и `{}` в коде, пропуская угловые скобки, комментарии, строки, символьные литералы и текстовые блоки.
+
+**Цвета** подбираются автоматически по фону редактора. Через шесть уровней палитра повторяется. Отдельных настроек у плагина нет.
+
+### Indent Guides
+
+Вертикальные линии показывают уровни отступа. Линия текущего уровня выделена сильнее. Через пустую строку продолжаются уровни, общие для кода выше и ниже.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/indent-guides.png">
+  <img src="docs/screenshots/indent-guides.png" alt="Направляющие проходят через пустую строку 19. Выделена четвёртая линия рядом с кареткой в теле if.">
+</picture>
+
+В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L20) переместите каретку с комментария на строке 20 к `if` на строке 16. Акцент сместится на один уровень влево.
+
+**Шаг направляющих** задаёт ширина табуляции текущего редактора. Для стандартного текстового редактора откройте **Window → Preferences → General → Editors → Text Editors → Displayed tab width**. При ширине 4 один таб или четыре пробела дают один уровень, восемь пробелов дают два. Учитываются и смешанные отступы. Отдельной страницы настроек у плагина нет.
+
+### String Escape Highlight
+
+В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L4) строка `"\u1234 \u0416 \u0416"` выглядит как `"ሴ Ж Ж"`. Щёлкните левой кнопкой по первой `Ж` без клавиш-модификаторов. Раскроется только эта запись, как на снимке. Повторный щелчок по `\u0416` вернёт букву.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/string-escape-highlight.png">
+  <img src="docs/screenshots/string-escape-highlight.png" alt="В LETTERS первая Ж раскрыта в \u0416, вторая осталась буквой. В FACE виден один эмодзи, в MESSAGE читается «Привет!».">
+</picture>
+
+- Плагин работает в строках, символьных литералах и текстовых блоках. В `FACE` две записи `\uD83D\uDE03` показываются как один символ 😃.
+- Скопируйте строку в обычный текстовый редактор. В буфере останутся исходные записи Unicode.
+- Комментарии, `\n`, экранированный обратный слеш в `"\\u0416"`, неполные записи и невидимые символы сохраняют исходный вид.
+
+**Переключение** действует на одно вхождение в текущем редакторе. Если щелчок не сработал, снимите выделение текста и отпустите клавиши-модификаторы. Отдельных настроек нет.
+
+### Trailing Whitespace
+
+В [TrailingWhitespaceDemo.java](examples/test/src/main/java/dev/kigo/example/TrailingWhitespaceDemo.java#L6) намеренно оставлены пробелы, табы, неразрывные и идеографические пробелы. Строка 11 состоит только из пробельных символов и выделена целиком. На строке 14 подсветка заканчивается перед подсказкой типа.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/trailing-whitespace.png">
+  <img src="docs/screenshots/trailing-whitespace.png" alt="В конце комментариев видны розовые полосы разной длины. После words.stream() выделены только пробельные символы перед типом Stream&lt;String&gt;.">
+</picture>
+
+Наберите букву после пробелов в первом комментарии. Подсветка исчезнет и вернётся, когда вы удалите букву. Плагин оставляет пробелы в файле и не создаёт предупреждений в **Problems**.
+
+Чтобы **настроить подсветку**, откройте **Window → Preferences → General → Editors → Text Editors → Annotations** и выберите **Trailing Whitespace** в списке **Annotation types**.
+
+| Параметр | По умолчанию | Что меняет |
+|---|---|---|
+| **Text as** | Включён, **Highlighted** | Вид выделения в тексте. Снимите флажок, чтобы скрыть его |
+| **Color** | `#F6978F` | Цвет выделения |
+| **Vertical ruler** | Выключен | Отметки на левом поле редактора |
+| **Overview ruler** | Выключен | Отметки на обзорной полосе справа |
+
+<details>
+<summary>Где найти Trailing Whitespace в настройках Annotations</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/trailing-whitespace-settings.png">
+  <img src="docs/screenshots/trailing-whitespace-settings.png" alt="В Annotations выбран пункт Trailing Whitespace. Включено выделение Text as Highlighted, отметки на полях выключены.">
+</picture>
+
+</details>
+
+## Настройка Inlay Hints
+
+Откройте **Window → Preferences → Java → Editor → Code Minings** и установите флажок **Enable code minings**. Этот переключатель Eclipse управляет одновременно Java Type Hints, Scope End Hints и встроенными подсказками JDT.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/code-minings-settings.png">
+  <img src="docs/screenshots/code-minings-settings.png" alt="В верхней части страницы Java → Editor → Code Minings включён флажок Enable code minings.">
+</picture>
+
+Для **настройки оформления** откройте **Window → Preferences → Kigo → Inlay Hints**. В строке поиска достаточно набрать `inlay`. Настройки действуют на Java Type Hints и Scope End Hints во всём рабочем пространстве. Встроенные подсказки JDT сохраняют свой стиль.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/inlay-hints-settings.png">
+  <img src="docs/screenshots/inlay-hints-settings.png" alt="Страница Kigo → Inlay Hints с автоматическими цветами, непрозрачностью 14%, радиусом и отступом 4 px. Внизу видны образцы обоих видов подсказок.">
+</picture>
+
+| Параметр | По умолчанию | Как настроить |
+|---|---|---|
+| **Use editor colors** | Включён | Автоматически подбирает цвета по теме редактора. Снимите флажок, чтобы выбрать их вручную |
+| **Text color** | `#3C4B60` | Цвет текста в ручном режиме |
+| **Background color** | `#2F69B3` | Цвет фона в ручном режиме до применения непрозрачности |
+| **Background opacity (%)** | 14% | От 0 до 100%. При 0% остаётся только текст |
+| **Corner radius (px)** | 4 px | От 0 до 12 px, максимум половина высоты подсказки. При 0 углы прямые |
+| **Horizontal padding (px)** | 4 px | От 0 до 16 px с каждой стороны текста |
+
+В **Preview** сразу видны оба вида подсказок. Укажите 0 в **Corner radius** и 10 в **Horizontal padding**. Нажмите **Apply**, чтобы обновить открытые редакторы. В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java) у `int[]` и `// main()` появятся прямые углы и широкие поля. Чтобы вернуть исходный вид, нажмите **Restore Defaults**, затем **Apply and Close**.
+
+## Если что-то не работает
+
+| Что видно | Что проверить |
+|---|---|
+| В меню **Open With** нет **Java Editor** | Для Java-плагинов нужна Eclipse с JDT. В [тестовом запуске](#ручная-проверка-java-type-hints) JDT уже подключён |
+| Пропали и типы, и подписи блоков | Откройте `.java` через **Open With → Java Editor** и проверьте [Enable code minings](#настройка-inlay-hints) |
+| Нет типа у конкретного выражения | Проверьте **Project → Properties → Java Build Path** и ошибки компиляции. Для цепочки вызовов проверьте, где заканчивается строка |
+| В примере не видны концевые пробелы | Проверьте **Text as** в [Annotations](#trailing-whitespace). Действия при сохранении могли удалить пробелы из копии файла |
+| Вместо символа Unicode виден квадрат | Выберите шрифт с нужным символом или щёлкните по подсветке, чтобы увидеть исходную запись |
+
+---
+
+**Для разработчиков** · [Сборка](#сборка) · [Покрытие](#покрытие-тестами) · [Стресс-тесты](#стресс-тесты-java-type-hints) · [Разработка в Eclipse](#разработка-в-eclipse) · [Тестовый запуск](#ручная-проверка-java-type-hints) · [Новый плагин](#как-добавить-плагин) · [Версии и CI](#версии-и-ci) · [Журнал изменений](#журнал-изменений)
 
 ## Сборка
 
-Установите JDK 21 и укажите его в `JAVA_HOME`. Выполните в корне проекта:
+Установите JDK 21 и укажите его в `JAVA_HOME`. Выполните команду в корне проекта.
 
 ```sh
 ./mvnw clean verify
@@ -87,9 +245,7 @@ var a : List<T> = list.stream() : Stream<T>
 Tycho использует Bnd для генерации манифестов, собирает бандлы и фичи, запускает JUnit Jupiter в Equinox и создаёт p2-репозиторий. Для тестов SWT нужен графический сеанс. На Linux без рабочего стола запускайте команды через `xvfb-run -a`, как в CI, например `xvfb-run -a ./mvnw -Pcoverage clean verify`. Результаты сборки находятся в `releng/dev.kigo.eclipse.repository/target/`.
 
 - `repository/` — готовый update site. Для публикации скопируйте всё его содержимое на HTTP-сервер.
-- `*.zip` — тот же репозиторий для установки из локального архива.
-
-Для установки откройте в Eclipse **Help → Install New Software… → Add… → Archive…**, выберите ZIP, затем в категории **Kigo Eclipse Plug-ins** отметьте нужные компоненты **Java Type Hints**, **Trailing Whitespace**, **Rainbow Brackets**, **Indent Guides**, **Scope End Hints** или **String Escape Highlight**. Завершите установку и перезапустите Eclipse. Для распакованного репозитория вместо **Archive…** выберите **Local…** и укажите каталог `repository/`.
+- `*.zip` — тот же репозиторий для [установки из локального архива](#установка). Скопируйте ZIP за пределы `target/` перед следующей сборкой с `clean`.
 
 ## Покрытие тестами
 
@@ -115,12 +271,20 @@ Tycho использует Bnd для генерации манифестов, �
 
 Tycho применяет фильтр к каждому тестовому бандлу. Имена классов юнит-тестов должны заканчиваться на `UnitTest`, интеграционных на `IntegrationTest`. Новые классы с этими суффиксами попадают в соответствующий запуск автоматически. По строкам `Tests run` проверьте, какие классы выполнились.
 
-Эти фильтры включают и новые тестовые бандлы `editor`, `escapes`, `indentguides`, `rainbowbrackets` и `scopehints`. Для проверки одного компонента укажите его тестовый бандл. Например, для String Escape Highlight запустите из корня
+Для проверки одного компонента укажите его тестовый бандл. Например, для String Escape Highlight запустите из корня
 
 ```sh
 ./mvnw -pl :dev.kigo.eclipse.escapes.tests -am clean verify '-Dtest=*UnitTest'
 ./mvnw -pl :dev.kigo.eclipse.escapes.tests -am clean verify '-Dtest=*IntegrationTest'
 ```
+
+Для проверки Trailing Whitespace выполните
+
+```sh
+./mvnw -pl :dev.kigo.eclipse.whitespace.tests -am clean verify
+```
+
+Для отладки доступна [PDE-конфигурация](bundles/dev.kigo.eclipse.whitespace/Trailing%20Whitespace%20%28PDE%29.launch).
 
 Для проверки общих настроек и отрисовки отдельно от остальных плагинов используйте тестовый бандл редактора. Тесты [InlayStyleUnitTest](tests/dev.kigo.eclipse.editor.tests/src/dev/kigo/eclipse/editor/tests/InlayStyleUnitTest.java) и [InlayPreferenceIntegrationTest](tests/dev.kigo.eclipse.editor.tests/src/dev/kigo/eclipse/editor/tests/InlayPreferenceIntegrationTest.java) включены и в общие прогоны.
 
@@ -149,6 +313,8 @@ Tycho применяет фильтр к каждому тестовому ба�
 
 ## Разработка в Eclipse
 
+[Архитектура Java Type Hints](SPECIFICATION.md#компоненты) и [общие компоненты редактора](SPECIFICATION.md#общие-компоненты) описаны в спецификации. Плагины с подсказками используют [InlayMining](bundles/dev.kigo.eclipse.editor/src/dev/kigo/eclipse/editor/inlay/InlayMining.java) из бандла `dev.kigo.eclipse.editor`. Импортируйте его вместе с плагинами.
+
 1. Используйте Eclipse с JDT и PDE, поддерживающим **Bnd Builder** и **Bnd Nature**. Проверено в Eclipse IDE 4.42 с PDE. Добавьте JDK 21 в **Preferences → Java → Installed JREs**.
 2. Через **File → Import… → General → Existing Projects into Workspace** выберите корень репозитория, включите **Search for nested projects** и импортируйте все проекты `dev.kigo.eclipse.*` без копирования. Сохраните расположение каталогов относительно корня репозитория, так как Bnd читает общий файл из `releng/`.
 3. Откройте [eclipse.target](releng/dev.kigo.eclipse.target/eclipse.target), дождитесь загрузки и нажмите **Set as Active Target Platform**. Если платформа уже была активна, нажмите **Reload** и активируйте её заново. В конфигурацию Eclipse 4.38 с JDT добавлены четыре бандла аннотаций OSGi для Bnd. Включите **Project → Build Automatically** и дождитесь завершения сборки. После перехода со старого формата обновите проекты клавишей **F5** и выполните **Project → Clean…**. При ручной сборке повторите **Build All**, если на первом проходе JDT ещё не увидел сгенерированные манифесты.
@@ -162,7 +328,7 @@ Tycho применяет фильтр к каждому тестовому ба�
 - **Из Eclipse с m2e** обновите проект `dev.kigo.eclipse.target` клавишей **F5** и выберите **Run → Run Configurations… → Maven Build → Java Type Hints**. [Конфигурация](releng/dev.kigo.eclipse.target/Java%20Type%20Hints.launch) использует `runtime-New_configuration` рядом с основным workspace.
 - **Из корня репозитория** выполните `./mvnw -Prun-type-hints -DskipTests verify` на JDK 21. По умолчанию откроется `~/eclipse-workspaces/runtime-New_configuration`. Для другого пути добавьте `-Dtypehints.workspace=/путь/к/workspace`.
 
-В обоих случаях Tycho собирает **Java Type Hints**, **Trailing Whitespace** и все четыре [плагина оформления](#оформление-кода), затем запускает Eclipse 4.38 с Java Development Tools. Состав запуска не зависит от загруженной в основной IDE целевой платформы. При первом запуске Tycho скачивает компоненты JDT. Сборка завершится после закрытия тестового окна.
+В обоих случаях Tycho собирает все шесть [плагинов редактора](#оформление-кода), затем запускает Eclipse 4.38 с Java Development Tools. Состав запуска не зависит от загруженной в основной IDE целевой платформы. При первом запуске Tycho скачивает компоненты JDT. Сборка завершится после закрытия тестового окна.
 
 1. В запущенной тестовой Eclipse откройте проект `test`. Если рабочее пространство новое, импортируйте [examples/test](examples/test) через **File → Import… → General → Existing Projects into Workspace** с флажком **Copy projects into workspace**.
 2. Нажмите **Ctrl+Shift+R**, введите `TypeHintsDemo.java` и откройте [пример](examples/test/src/main/java/dev/kigo/example/TypeHintsDemo.java). В методе `copy` должны появиться `List<T>` после `a` и `Stream<T>` после `list.stream()`. У `int count` и завершающего `.toList()` подсказок нет.
@@ -208,7 +374,7 @@ ZIP создаётся в `releng/dev.kigo.eclipse.repository/target/`. Скоп
 
 В разработке Tycho подставляет время начала сборки в UTC вплоть до миллисекунд. Для p2-релиза профиль `release` подставляет постоянный квалификатор `release`, который сортируется после всех числовых сборок той же версии. Maven-координаты исходников сохраняют суффикс `-SNAPSHOT`. После выпуска увеличьте номер перед следующим изменением. Eclipse считает два архива с одинаковой полной версией одной поставкой.
 
-Для обновления добавьте новый архив в **Help → Install New Software… → Add… → Archive…**, затем выберите **Help → Check for Updates**. Обновляйте установленные редакторные фичи Kigo вместе, поскольку каждая включает точную версию общего бандла.
+Для обновления из нового архива следуйте [инструкции по установке](#установка).
 
 ### Журнал изменений
 
