@@ -1,5 +1,6 @@
 package dev.kigo.eclipse.indentguides.tests;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -50,23 +51,25 @@ class IndentGuidesIntegrationTest {
             var source = "    a\n".repeat(20_000) + "\t\tb\n\n        c\nend";
             var document = new Document(source);
             viewer.setDocument(document);
-            var cleanup = startup.attach(viewer);
             text.setTopIndex(19_999);
             int offset = document.getLineOffset(20_000);
             text.setCaretOffset(offset + 2);
+            var plain = new GuideCanvas(text);
+            var cleanup = startup.attach(viewer);
             var canvas = new GuideCanvas(text);
             assertTrue(canvas.darkness(20_000, 2) > canvas.darkness(20_000, 1));
             assertEquals(canvas.darkness(20_000, 2), canvas.darkness(20_001, 2));
-            assertEquals(0, canvas.darkness(20_003, 1));
+            assertArrayEquals(plain.column(20_003, 1), canvas.column(20_003, 1));
             assertEquals(source, document.get());
 
             document.replace(offset, 1, " ");
             canvas = new GuideCanvas(text);
             assertTrue(canvas.darkness(20_000, 1) > 0);
-            assertEquals(0, canvas.darkness(20_000, 2));
             assertEquals(0, canvas.darkness(20_001, 2));
             cleanup.run();
-            assertEquals(0, new GuideCanvas(text).darkness(20_000, 1));
+            var edited = new GuideCanvas(text);
+            assertEquals(0, edited.darkness(20_000, 1));
+            assertArrayEquals(edited.column(20_000, 2), canvas.column(20_000, 2));
             var reopen = startup.attach(viewer);
             assertTrue(new GuideCanvas(text).darkness(20_000, 1) > 0);
             reopen.run();

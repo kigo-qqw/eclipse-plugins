@@ -39,8 +39,22 @@ final class GuideCanvas {
     }
 
     int darkness(int line, int level) {
-        var origin = text.getLocationAtOffset(text.getOffsetAtLine(line));
+        var samples = column(line, level);
+        return 255 - pixels.palette.getRGB(samples[samples.length / 2]).red;
+    }
+
+    /** The next guide position can fall inside a glyph. Compare the whole column with plain SWT output. */
+    int[] column(int line, int level) {
+        int offset = text.getOffsetAtLine(line);
+        var origin = text.getLocationAtOffset(offset);
         int x = origin.x + 1 + (level - 1) * step;
-        return 255 - pixels.palette.getRGB(pixels.getPixel(x, origin.y + 2)).red;
+        int top = Math.max(0, origin.y);
+        int bottom = Math.min(pixels.height, origin.y + text.getLineHeight(offset));
+        if (top >= bottom) throw new AssertionError("Line " + line + " is outside the viewport");
+        var result = new int[bottom - top];
+        for (int y = 0; y < result.length; y++) {
+            result[y] = pixels.getPixel(x, top + y);
+        }
+        return result;
     }
 }
