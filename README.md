@@ -68,13 +68,13 @@ public class Greetings {
 
 Снимки редактора сделаны в [светлой](docs/screenshots) и [тёмной](docs/screenshots/dark) темах Eclipse 4.38 с плагинами 1.1.0.
 
-Чтобы повторить примеры, импортируйте [examples/test](examples/test) через **File → Import… → General → Existing Projects into Workspace** с флажком **Copy projects into workspace**. Проект использует JDK 21. Открывайте файлы по имени через **Ctrl+Shift+R**. Запускать `main` не требуется.
+Откройте любой Java-проект или создайте его через **File → New → Java Project** с JDK 21. Для проверки всех шести плагинов скопируйте [пример `Greetings.java`](#kigo-eclipse-plug-ins) из начала README в пакет `dev.kigo.example`. Достаточно открыть файл в **Java Editor**.
 
-Из исходников можно [запустить отдельную Eclipse](#ручная-проверка-java-type-hints) со всеми шестью плагинами. Если проект `test` уже открыт, обновите его клавишей **F5**.
+Из исходников можно [запустить отдельную Eclipse](#ручная-проверка-java-type-hints) со всеми шестью плагинами.
 
 ### Java Type Hints
 
-В [TypeHintsDemo.java](examples/test/src/main/java/dev/kigo/example/TypeHintsDemo.java#L8) сразу видно, как `map(String::length)` превращает `Stream<String>` в `Stream<Integer>`. У переменной `lengths` показан итоговый тип `List<Integer>`.
+На снимке видно, как `map(String::length)` превращает `Stream<String>` в `Stream<Integer>`. У переменной `lengths` показан итоговый тип `List<Integer>`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/java-type-hints.png">
@@ -92,20 +92,20 @@ public class Greetings {
   <img src="docs/screenshots/type-navigation.png" alt="В подсказке Stream&lt;Key&gt; подчёркнуто только имя Key. Выше видны два разных типа Item в Map&lt;Item, Item&gt;.">
 </picture>
 
-В [TypeNavigationDemo.java](examples/test/src/main/java/dev/kigo/example/TypeNavigationDemo.java#L20) у `index` можно отдельно открыть `Map`, `Key`, `List` или `Order`. У `pairs` первый `Item` ведёт к `Left.Item`, второй к `Right.Item`. У примитивов и знаков пунктуации перехода нет. Для библиотеки без подключённых исходников Eclipse откроет файл класса.
+В подсказке у `index` можно отдельно открыть `Map`, `Key`, `List` или `Order`. У `pairs` первый `Item` ведёт к `Left.Item`, второй к `Right.Item`. У примитивов и знаков пунктуации перехода нет. Для библиотеки без подключённых исходников Eclipse откроет файл класса.
 
 [Настроить оформление подсказок](#настройка-inlay-hints) · [Правила вывода типов](SPECIFICATION.md#правила-отображения)
 
 ### Scope End Hints
 
-У закрывающей `}` видно, какой блок закончился. В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L25) четыре соседние скобки закрывают условие, цикл, метод и класс. Подписи выглядят как комментарии и существуют только в редакторе.
+У закрывающей `}` видно, какой блок закончился. На снимке четыре соседние скобки закрывают условие, цикл, метод и класс. Подписи выглядят как комментарии и существуют только в редакторе.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/scope-end-hints.png">
   <img src="docs/screenshots/scope-end-hints.png" alt="Четыре подписи у закрывающих скобок указывают на if, for, main() и класс EditorDemo.">
 </picture>
 
-Подписи появляются у блоков **от 10 строк**, считая от `{` до `}` включительно. Заголовки длиннее 60 символов сокращаются. Добавьте комментарий после `}` на строке 25. Подпись `// if (values[i] > 0)` исчезнет. Плагин также пропускает строки с кодом справа от скобки, например `} else {`.
+Подписи появляются у блоков **от 10 строк**, считая от `{` до `}` включительно. Заголовки длиннее 60 символов сокращаются. В `Greetings.java` добавьте комментарий после закрывающей скобки метода `greetings`. Подпись `// greetings()` исчезнет. Плагин также пропускает строки с кодом справа от скобки, например `} else {`.
 
 Порог длины фиксирован. [Цвета, фон и отступы](#настройка-inlay-hints) общие с Java Type Hints.
 
@@ -118,7 +118,7 @@ public class Greetings {
   <img src="docs/screenshots/rainbow-brackets.png" alt="Внутри условия if квадратные, круглые и фигурные скобки окрашены по глубине вложенности.">
 </picture>
 
-В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L17) сравните скобки в выражении на строке 17 и в комментарии на строке 20. Плагин раскрашивает `()`, `[]` и `{}` в коде, пропуская угловые скобки, комментарии, строки, символьные литералы и текстовые блоки.
+Для проверки скопируйте выражение со снимка в комментарий. Скобки сохранят цвет комментария. Плагин раскрашивает `()`, `[]` и `{}` в коде, пропуская угловые скобки, комментарии, строки, символьные литералы и текстовые блоки.
 
 **Цвета** подбираются автоматически по фону редактора. Через шесть уровней палитра повторяется. Отдельных настроек у плагина нет.
 
@@ -131,13 +131,13 @@ public class Greetings {
   <img src="docs/screenshots/indent-guides.png" alt="Направляющие проходят через пустую строку 19. Выделена четвёртая линия рядом с кареткой в теле if.">
 </picture>
 
-В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L20) переместите каретку с комментария на строке 20 к `if` на строке 16. Акцент сместится на один уровень влево.
+Чтобы проверить смену акцента, переместите каретку из тела `if` на строку с самим условием. Акцент сместится на один уровень влево.
 
 **Шаг направляющих** задаёт ширина табуляции текущего редактора. Для стандартного текстового редактора откройте **Window → Preferences → General → Editors → Text Editors → Displayed tab width**. При ширине 4 один таб или четыре пробела дают один уровень, восемь пробелов дают два. Учитываются и смешанные отступы. Отдельной страницы настроек у плагина нет.
 
 ### String Escape Highlight
 
-В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java#L4) строка `"\u1234 \u0416 \u0416"` выглядит как `"ሴ Ж Ж"`. Щёлкните левой кнопкой по первой `Ж` без клавиш-модификаторов. Раскроется только эта запись, как на снимке. Повторный щелчок по `\u0416` вернёт букву.
+В Java Editor строка `"\u1234 \u0416 \u0416"` выглядит как `"ሴ Ж Ж"`. Щёлкните левой кнопкой по первой `Ж` без клавиш-модификаторов. Раскроется только эта запись, как на снимке. Повторный щелчок по `\u0416` вернёт букву.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/string-escape-highlight.png">
@@ -152,14 +152,14 @@ public class Greetings {
 
 ### Trailing Whitespace
 
-В [TrailingWhitespaceDemo.java](examples/test/src/main/java/dev/kigo/example/TrailingWhitespaceDemo.java#L6) намеренно оставлены пробелы, табы, неразрывные и идеографические пробелы. Строка 11 состоит только из пробельных символов и выделена целиком. На строке 14 подсветка заканчивается перед подсказкой типа.
+На снимке подсвечены пробелы, табы, неразрывные и идеографические пробелы. Строка 11 состоит только из пробельных символов и выделена целиком. На строке 14 подсветка заканчивается перед подсказкой типа.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark/trailing-whitespace.png">
   <img src="docs/screenshots/trailing-whitespace.png" alt="В конце комментариев видны розовые полосы разной длины. После words.stream() выделены только пробельные символы перед типом Stream&lt;String&gt;.">
 </picture>
 
-Наберите букву после пробелов в первом комментарии. Подсветка исчезнет и вернётся, когда вы удалите букву. Плагин оставляет пробелы в файле и не создаёт предупреждений в **Problems**.
+В конце любого комментария добавьте несколько пробелов, затем наберите букву. Подсветка исчезнет и вернётся, когда вы удалите букву. Плагин оставляет пробелы в файле и не создаёт предупреждений в **Problems**.
 
 Чтобы **настроить подсветку**, откройте **Window → Preferences → General → Editors → Text Editors → Annotations** и выберите **Trailing Whitespace** в списке **Annotation types**.
 
@@ -205,7 +205,7 @@ public class Greetings {
 | **Corner radius (px)** | 4 px | От 0 до 12 px, максимум половина высоты подсказки. При 0 углы прямые |
 | **Horizontal padding (px)** | 4 px | От 0 до 16 px с каждой стороны текста |
 
-В **Preview** сразу видны оба вида подсказок. Укажите 0 в **Corner radius** и 10 в **Horizontal padding**. Нажмите **Apply**, чтобы обновить открытые редакторы. В [EditorDemo.java](examples/test/src/main/java/dev/kigo/example/EditorDemo.java) у `int[]` и `// main()` появятся прямые углы и широкие поля. Чтобы вернуть исходный вид, нажмите **Restore Defaults**, затем **Apply and Close**.
+В **Preview** сразу видны оба вида подсказок. Укажите 0 в **Corner radius** и 10 в **Horizontal padding**. Нажмите **Apply**, чтобы обновить открытые редакторы. В `Greetings.java` у подсказок `List<String>` и `// greetings()` появятся прямые углы и широкие поля. Чтобы вернуть исходный вид, нажмите **Restore Defaults**, затем **Apply and Close**.
 
 ## Если что-то не работает
 
@@ -214,7 +214,7 @@ public class Greetings {
 | В меню **Open With** нет **Java Editor** | Для Java-плагинов нужна Eclipse с JDT. В [тестовом запуске](#ручная-проверка-java-type-hints) JDT уже подключён |
 | Пропали и типы, и подписи блоков | Откройте `.java` через **Open With → Java Editor** и проверьте [Enable code minings](#настройка-inlay-hints) |
 | Нет типа у конкретного выражения | Проверьте **Project → Properties → Java Build Path** и ошибки компиляции. Для цепочки вызовов проверьте, где заканчивается строка |
-| В примере не видны концевые пробелы | Проверьте **Text as** в [Annotations](#trailing-whitespace). Действия при сохранении могли удалить пробелы из копии файла |
+| В примере не видны концевые пробелы | Проверьте **Text as** в [Annotations](#trailing-whitespace). Действия при сохранении могли удалить пробелы из файла |
 | Вместо символа Unicode виден квадрат | Выберите шрифт с нужным символом или щёлкните по подсветке, чтобы увидеть исходную запись |
 
 ---
@@ -240,7 +240,7 @@ public class Greetings {
 | [tests/pom.xml](tests/pom.xml) | Тестовые бандлы и общие настройки Bnd и Equinox для тестов |
 | [releng/pom.xml](releng/pom.xml) | Целевая платформа и p2-репозиторий |
 
-Профиль `coverage` дополнительно подключает [модуль отчёта](coverage/pom.xml). Проект [examples/test](examples/test) для ручной проверки собирается отдельно.
+Профиль `coverage` дополнительно подключает [модуль отчёта](coverage/pom.xml).
 
 Tycho использует Bnd для генерации манифестов, собирает бандлы и фичи, запускает JUnit Jupiter в Equinox и создаёт p2-репозиторий. Для тестов SWT нужен графический сеанс. На Linux без рабочего стола запускайте команды через `xvfb-run -a`, как в CI, например `xvfb-run -a ./mvnw -Pcoverage clean verify`. Результаты сборки находятся в `releng/dev.kigo.eclipse.repository/target/`.
 
@@ -330,12 +330,10 @@ Tycho применяет фильтр к каждому тестовому ба�
 
 В обоих случаях Tycho собирает все шесть [плагинов редактора](#оформление-кода), затем запускает Eclipse 4.38 с Java Development Tools. Состав запуска не зависит от загруженной в основной IDE целевой платформы. При первом запуске Tycho скачивает компоненты JDT. Сборка завершится после закрытия тестового окна.
 
-1. В запущенной тестовой Eclipse откройте проект `test`. Если рабочее пространство новое, импортируйте [examples/test](examples/test) через **File → Import… → General → Existing Projects into Workspace** с флажком **Copy projects into workspace**.
-2. Нажмите **Ctrl+Shift+R**, введите `TypeHintsDemo.java` и откройте [пример](examples/test/src/main/java/dev/kigo/example/TypeHintsDemo.java). В методе `copy` должны появиться `List<T>` после `a` и `Stream<T>` после `list.stream()`. У `int count` и завершающего `.toList()` подсказок нет.
-3. В методе `main` поместите `words.stream().map(String::length)` на одну строку, оставив `.toList()` на следующей. В конце первой строки должен остаться только тип `Stream<Integer>` после `.map(String::length)`. Подсказка у `lengths` сохранится.
-4. Замените `new int[]` на `new long[]`. Подсказка у `numbers` должна обновиться до `long[]` ещё до сохранения.
-5. Чтобы проверить вывод программы, запустите [TypeHintsDemo.launch](examples/test/TypeHintsDemo.launch) в проекте `test`. Для просмотра подсказок запускать `main` не требуется.
-6. Откройте [TypeNavigationDemo.java](examples/test/src/main/java/dev/kigo/example/TypeNavigationDemo.java). Удерживая **Ctrl**, щёлкните по `Order` в подсказке у `index`. Редактор должен выделить объявление записи `Order`. У `pairs` по очереди выберите два имени `Item`. Первое ведёт в `Left`, второе в `Right`. В подсказке `Stream<Key>` в конце строки можно перейти к `Key`.
+1. В тестовой Eclipse [откройте `Greetings.java`](#оформление-кода) в Java-проекте. У `messages` должен появиться тип `List<String>`, у `names.stream()` — `Stream<String>`. У завершающего `.toList()` отдельной подсказки нет.
+2. Перенесите `.map(String::strip)` на строку с `names.stream()`. В конце строки должна остаться одна подсказка `Stream<String>` после `.map(String::strip)`.
+3. Замените `var hello` на `String hello`. Подсказка у имени `hello` должна исчезнуть до сохранения файла.
+4. Удерживая **Ctrl**, щёлкните по `String` в подсказке `List<String>`. Eclipse должен открыть объявление `String`. Повторите проверку для `List`.
 
 ## Как добавить плагин
 
@@ -361,7 +359,7 @@ Maven наследует `${revision}` через родительские POM. 
 
 В исходных `pde.bnd` и `feature.xml` остаётся служебная версия `0.0.0.qualifier`. При проверке до генерации Tycho 4 может предупредить о несовпадении с Maven. Поэтому `tycho.strictVersions=false`, а CI проверяет наследование, сгенерированные манифесты и фактические версии в p2. [Спецификация](SPECIFICATION.md#версии-и-обновление-через-p2) описывает порядок обновления.
 
-Диапазоны `Require-Bundle` описывают совместимость API. При использовании нового API увеличьте нижнюю границу, при смене основной версии пересмотрите и верхнюю. Перед сборкой 2.x, например, зависимость от общего бандла 2.x должна разрешать версию 2.0.0. В ссылках на плагины внутри фич и в категориях оставляйте `0.0.0`. У [демонстрационного проекта](examples/test/pom.xml), [Tycho](.mvn/maven.config) и [целевой платформы](releng/dev.kigo.eclipse.target/eclipse.target) собственные версии.
+Диапазоны `Require-Bundle` описывают совместимость API. При использовании нового API увеличьте нижнюю границу, при смене основной версии пересмотрите и верхнюю. Перед сборкой 2.x, например, зависимость от общего бандла 2.x должна разрешать версию 2.0.0. В ссылках на плагины внутри фич и в категориях оставляйте `0.0.0`. У [Tycho](.mvn/maven.config) и [целевой платформы](releng/dev.kigo.eclipse.target/eclipse.target) собственные версии.
 
 ### Сборка и выпуск
 
